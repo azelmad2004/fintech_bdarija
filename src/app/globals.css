@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-primary: #FAF8F5;
+  --bg-secondary: #F2EDE7;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #191919;
+  --text-secondary: #77716D;
+  --border-subtle: #E8E2DC;
+  --accent-primary: #8F010F;
+  --accent-deep: #65000A;
+  --accent-soft: #F9EBEC;
+  --on-accent: #FAF8F5;
+}
+
+.dark {
+  --bg-primary: #110E0E;
+  --bg-secondary: #1A1414;
+  --bg-elevated: #1F1818;
+  --text-primary: #FAF8F5;
+  --text-secondary: #B4AAA4;
+  --border-subtle: #312727;
+  --accent-primary: #C41E2E;
+  --accent-deep: #8F010F;
+  --accent-soft: #2B1215;
+  --on-accent: #FAF8F5;
+}
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: var(--font-ibm-arabic), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-latin: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Editorial mixed Arabic/Darija + Latin typography helpers */
+.bidi-auto {
+  unicode-bidi: plaintext;
+}
+
+.article-prose {
+  font-size: 1.125rem;
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+
+.article-prose p {
+  margin-block: 1.25rem;
+  unicode-bidi: plaintext;
+}
+
+.article-prose h2 {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  scroll-margin-top: 6rem;
+}
+
+.article-prose h3 {
+  font-size: 1.325rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.article-prose h4 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--accent-primary);
+}
+
+.article-prose blockquote {
+  margin-block: 1.75rem;
+  padding-inline-start: 1.25rem;
+  padding-inline-end: 1rem;
+  padding-block: 0.75rem;
+  border-inline-start: 3px solid var(--accent-primary);
+  background-color: var(--bg-secondary);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+.article-prose ul,
+.article-prose ol {
+  margin-block: 1.25rem;
+  padding-inline-start: 1.5rem;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose li {
+  margin-block: 0.5rem;
+}
+
+.article-prose a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 500;
+}
+
+.article-prose a:hover {
+  color: var(--accent-deep);
+}
+
+/* Editorial hairlines */
+.editorial-rule {
+  border-top: 2px solid var(--text-primary);
+}
+
+.editorial-rule-burgundy {
+  border-top: 3px solid var(--accent-primary);
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
