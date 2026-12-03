@@ -74,7 +74,7 @@ export default async function CategoriesDirectoryPage() {
                       {category.name}
                     </p>
                   </div>
-                  <Badge variant="cream">{category.articleCount ?? 0} مقالات</Badge>
+                  <Badge variant="soft">{category.articleCount ?? 0} مقالات</Badge>
                 </div>
 
                 <p className="text-sm leading-relaxed text-[var(--text-secondary)]">

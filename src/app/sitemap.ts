@@ -1,14 +1,30 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/utils";
-import { getSitemapData } from "@/sanity/fetch";
+import {
+  getAcademyCourses,
+  getLatestCarouselPosts,
+  getSitemapData,
+} from "@/sanity/fetch";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const data = await getSitemapData();
+  const [data, carouselPosts, courses] = await Promise.all([
+    getSitemapData(),
+    getLatestCarouselPosts(100),
+    getAcademyCourses(),
+  ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
     "/articles",
+    "/posts",
+    "/learn",
+    "/markets",
+    "/markets/stocks",
+    "/markets/indices",
+    "/markets/sectors",
+    "/markets/dividends",
+    "/markets/ipo",
     "/categories",
     "/authors",
     "/search",
@@ -17,16 +33,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/editorial-policy",
+    "/corrections",
+    "/advertise",
+    "/partnerships",
+    "/contribute",
   ].map((route) => ({
     url: `${siteUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: route === "" || route === "/articles" ? "daily" : "monthly",
-    priority: route === "" ? 1.0 : route === "/articles" ? 0.9 : 0.7,
+    changeFrequency:
+      route === "" || route === "/articles" || route === "/posts" || route === "/learn"
+        ? "daily"
+        : "monthly",
+    priority: route === "" ? 1.0 : route === "/articles" || route === "/learn" ? 0.9 : 0.7,
   }));
 
   const articleRoutes: MetadataRoute.Sitemap = data.articles.map((article) => ({
     url: `${siteUrl}/articles/${article.slug}`,
     lastModified: new Date(article.updatedAt || article.publishedAt || Date.now()),
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  const postRoutes: MetadataRoute.Sitemap = carouselPosts.map((post) => ({
+    url: `${siteUrl}/posts/${post.slug}`,
+    lastModified: new Date(post.publishedAt || Date.now()),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  const courseRoutes: MetadataRoute.Sitemap = courses.map((course) => ({
+    url: `${siteUrl}/learn/${course.slug}`,
+    lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.85,
   }));
@@ -45,5 +82,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
-  return [...staticRoutes, ...articleRoutes, ...categoryRoutes, ...authorRoutes];
+  return [
+    ...staticRoutes,
+    ...articleRoutes,
+    ...postRoutes,
+    ...courseRoutes,
+    ...categoryRoutes,
+    ...authorRoutes,
+  ];
 }

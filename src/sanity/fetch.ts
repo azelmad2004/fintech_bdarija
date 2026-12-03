@@ -7,9 +7,16 @@ import {
   ALL_CATEGORIES_QUERY,
   ARTICLE_BY_SLUG_PREVIEW_QUERY,
   ARTICLE_BY_SLUG_PUBLIC_QUERY,
+  ARTICLE_CARD_FIELDS,
   ARTICLES_BY_CATEGORY_QUERY,
   AUTHOR_BY_SLUG_QUERY,
+  ACADEMY_CATEGORIES_QUERY,
+  ACADEMY_COURSE_BY_SLUG_QUERY,
+  ACADEMY_COURSES_QUERY,
+  ACADEMY_LESSON_BY_SLUG_QUERY,
   BREAKING_ARTICLES_QUERY,
+  CAROUSEL_POST_BY_SLUG_QUERY,
+  CAROUSEL_POSTS_QUERY,
   CATEGORY_BY_SLUG_QUERY,
   EDITORS_PICK_ARTICLES_QUERY,
   EXPLAINER_ARTICLES_QUERY,
@@ -21,15 +28,8 @@ import {
   SITE_SETTINGS_QUERY,
   SITEMAP_DATA_QUERY,
   TRENDING_ARTICLES_QUERY,
-  ARTICLE_CARD_FIELDS,
 } from "./queries";
-import {
-  DEMO_ARTICLES,
-  DEMO_AUTHORS,
-  DEMO_CATEGORIES,
-  DEMO_SITE_SETTINGS,
-  getDemoArticleSummaries,
-} from "@/lib/demo-content";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/demo-content";
 import type {
   ArticleDetail,
   ArticleSummary,
@@ -82,21 +82,21 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     { revalidate: 120, tags: ["siteSettings"] },
   );
 
-  if (!settings) return DEMO_SITE_SETTINGS;
+  if (!settings) return DEFAULT_SITE_SETTINGS;
 
   return {
-    ...DEMO_SITE_SETTINGS,
+    ...DEFAULT_SITE_SETTINGS,
     ...settings,
     headerAnnouncement: {
-      ...DEMO_SITE_SETTINGS.headerAnnouncement,
+      ...DEFAULT_SITE_SETTINGS.headerAnnouncement,
       ...settings.headerAnnouncement,
     },
     newsletterInfo: {
-      ...DEMO_SITE_SETTINGS.newsletterInfo,
+      ...DEFAULT_SITE_SETTINGS.newsletterInfo,
       ...settings.newsletterInfo,
     },
     footerContent: {
-      ...DEMO_SITE_SETTINGS.footerContent,
+      ...DEFAULT_SITE_SETTINGS.footerContent,
       ...settings.footerContent,
     },
   };
@@ -108,33 +108,16 @@ export async function getAllCategories(): Promise<Category[]> {
     {},
     { revalidate: 120, tags: ["category", "article"] },
   );
-
-  if (categories && categories.length > 0) return categories;
-
-  const summaries = getDemoArticleSummaries();
-  return DEMO_CATEGORIES.map((cat) => ({
-    ...cat,
-    articleCount: summaries.filter((a) => a.category?.slug === cat.slug).length,
-  }));
+  return categories ?? [];
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  if (isSanityConfigured()) {
-    const category = await runSanityQuery<Category>(
-      CATEGORY_BY_SLUG_QUERY,
-      { slug },
-      { revalidate: 120, tags: ["category", "article"] },
-    );
-    if (category) return category;
-  }
-
-  const found = DEMO_CATEGORIES.find((c) => c.slug === slug);
-  if (!found) return null;
-  const summaries = getDemoArticleSummaries();
-  return {
-    ...found,
-    articleCount: summaries.filter((a) => a.category?.slug === found.slug).length,
-  };
+  const category = await runSanityQuery<Category>(
+    CATEGORY_BY_SLUG_QUERY,
+    { slug },
+    { revalidate: 120, tags: ["category", "article"] },
+  );
+  return category ?? null;
 }
 
 export async function getLatestArticles(limit = 12): Promise<ArticleSummary[]> {
@@ -143,8 +126,7 @@ export async function getLatestArticles(limit = 12): Promise<ArticleSummary[]> {
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries().slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getFeaturedArticles(limit = 5): Promise<ArticleSummary[]> {
@@ -153,10 +135,7 @@ export async function getFeaturedArticles(limit = 5): Promise<ArticleSummary[]> 
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.featured)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getTrendingArticles(limit = 5): Promise<ArticleSummary[]> {
@@ -165,10 +144,7 @@ export async function getTrendingArticles(limit = 5): Promise<ArticleSummary[]> 
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.trending)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getBreakingNewsArticles(limit = 5): Promise<ArticleSummary[]> {
@@ -177,10 +153,7 @@ export async function getBreakingNewsArticles(limit = 5): Promise<ArticleSummary
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.breakingNews)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getEditorsPickArticles(limit = 4): Promise<ArticleSummary[]> {
@@ -189,10 +162,7 @@ export async function getEditorsPickArticles(limit = 4): Promise<ArticleSummary[
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.editorsPick)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getExplainerArticles(limit = 4): Promise<ArticleSummary[]> {
@@ -201,31 +171,29 @@ export async function getExplainerArticles(limit = 4): Promise<ArticleSummary[]>
     { limit },
     { revalidate: 60, tags: ["article"] },
   );
-  if (articles && articles.length > 0) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.isExplainer)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getArticleBySlug(
   slug: string,
 ): Promise<{ article: ArticleDetail | null; isPreview: boolean }> {
   const isDraft = await safeIsDraftMode();
-
-  if (isSanityConfigured()) {
-    const query = isDraft ? ARTICLE_BY_SLUG_PREVIEW_QUERY : ARTICLE_BY_SLUG_PUBLIC_QUERY;
-    const article = await runSanityQuery<ArticleDetail>(
-      query,
-      { slug },
-      { revalidate: 60, tags: ["article", `article:${slug}`], allowPreview: true },
-    );
-    if (article) {
-      return { article, isPreview: isDraft && article.status !== "published" };
-    }
+  if (!isSanityConfigured()) {
+    return { article: null, isPreview: false };
   }
 
-  const demo = DEMO_ARTICLES.find((a) => a.slug === slug) || null;
-  return { article: demo, isPreview: false };
+  const query = isDraft ? ARTICLE_BY_SLUG_PREVIEW_QUERY : ARTICLE_BY_SLUG_PUBLIC_QUERY;
+  const article = await runSanityQuery<ArticleDetail>(
+    query,
+    { slug },
+    { revalidate: 60, tags: ["article", `article:${slug}`], allowPreview: true },
+  );
+
+  if (!article) {
+    return { article: null, isPreview: false };
+  }
+
+  return { article, isPreview: isDraft && article.status !== "published" };
 }
 
 export async function getArticlesByCategory(
@@ -237,10 +205,7 @@ export async function getArticlesByCategory(
     { categorySlug, limit },
     { revalidate: 60, tags: ["article", "category"] },
   );
-  if (articles) return articles;
-  return getDemoArticleSummaries()
-    .filter((a) => a.category?.slug === categorySlug)
-    .slice(0, limit);
+  return articles ?? [];
 }
 
 export async function getRelatedArticles(
@@ -249,51 +214,24 @@ export async function getRelatedArticles(
   tagSlugs: string[] = [],
   limit = 3,
 ): Promise<ArticleSummary[]> {
-  if (isSanityConfigured()) {
-    const related = await runSanityQuery<ArticleSummary[]>(
-      RELATED_ARTICLES_QUERY,
-      { slug, categorySlug: categorySlug || "", tagSlugs, limit },
-      { revalidate: 60, tags: ["article"] },
-    );
-    if (related) return related;
-  }
-
-  return getDemoArticleSummaries()
-    .filter(
-      (a) =>
-        a.slug !== slug &&
-        (a.category?.slug === categorySlug ||
-          a.tags?.some((t) => tagSlugs.includes(t.slug))),
-    )
-    .slice(0, limit);
+  const related = await runSanityQuery<ArticleSummary[]>(
+    RELATED_ARTICLES_QUERY,
+    { slug, categorySlug: categorySlug || "", tagSlugs, limit },
+    { revalidate: 60, tags: ["article"] },
+  );
+  return related ?? [];
 }
 
 export async function getAdjacentArticles(publishedAt: string): Promise<{
   previous: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
   next: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
 }> {
-  if (isSanityConfigured()) {
-    const adjacent = await runSanityQuery<{
-      previous: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
-      next: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
-    }>(ADJACENT_ARTICLES_QUERY, { publishedAt }, { revalidate: 60, tags: ["article"] });
-    if (adjacent) return adjacent;
-  }
+  const adjacent = await runSanityQuery<{
+    previous: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
+    next: Pick<ArticleSummary, "title" | "slug" | "category"> | null;
+  }>(ADJACENT_ARTICLES_QUERY, { publishedAt }, { revalidate: 60, tags: ["article"] });
 
-  const sorted = [...getDemoArticleSummaries()].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
-  const idx = sorted.findIndex((a) => a.publishedAt === publishedAt);
-  if (idx === -1) return { previous: null, next: null };
-
-  return {
-    previous: sorted[idx + 1]
-      ? { title: sorted[idx + 1].title, slug: sorted[idx + 1].slug, category: sorted[idx + 1].category }
-      : null,
-    next: sorted[idx - 1]
-      ? { title: sorted[idx - 1].title, slug: sorted[idx - 1].slug, category: sorted[idx - 1].category }
-      : null,
-  };
+  return adjacent ?? { previous: null, next: null };
 }
 
 export async function getAllAuthors(): Promise<Author[]> {
@@ -302,72 +240,31 @@ export async function getAllAuthors(): Promise<Author[]> {
     {},
     { revalidate: 120, tags: ["author", "article"] },
   );
-  if (authors && authors.length > 0) return authors;
-
-  const summaries = getDemoArticleSummaries();
-  return DEMO_AUTHORS.map((author) => ({
-    ...author,
-    articleCount: summaries.filter((a) => a.author?.slug === author.slug).length,
-  }));
+  return authors ?? [];
 }
 
 export async function getAuthorBySlug(
   slug: string,
 ): Promise<(Author & { articles: ArticleSummary[] }) | null> {
-  if (isSanityConfigured()) {
-    const author = await runSanityQuery<Author & { articles: ArticleSummary[] }>(
-      AUTHOR_BY_SLUG_QUERY,
-      { slug },
-      { revalidate: 120, tags: ["author", "article"] },
-    );
-    if (author) return author;
-  }
-
-  const demoAuthor = DEMO_AUTHORS.find((a) => a.slug === slug);
-  if (!demoAuthor) return null;
-  const articles = getDemoArticleSummaries().filter((a) => a.author?.slug === slug);
-  return {
-    ...demoAuthor,
-    articleCount: articles.length,
-    articles,
-  };
+  const author = await runSanityQuery<Author & { articles: ArticleSummary[] }>(
+    AUTHOR_BY_SLUG_QUERY,
+    { slug },
+    { revalidate: 120, tags: ["author", "article"] },
+  );
+  return author ?? null;
 }
 
 export async function searchArticles(term: string, limit = 24): Promise<ArticleSummary[]> {
   const cleaned = term.trim();
   if (!cleaned) return [];
 
-  if (isSanityConfigured()) {
-    const pattern = `*${cleaned}*`;
-    const results = await runSanityQuery<ArticleSummary[]>(
-      SEARCH_ARTICLES_QUERY,
-      { term: pattern, limit },
-      { revalidate: 30, tags: ["article"] },
-    );
-    if (results) return results;
-  }
-
-  const lower = cleaned.toLowerCase();
-  return DEMO_ARTICLES.filter((a) => {
-    const bodyText = a.body
-      .map((block) => block.children?.map((c) => c.text).join(" ") || block.text || "")
-      .join(" ");
-    const haystack = [
-      a.title,
-      a.subtitle || "",
-      a.excerpt,
-      bodyText,
-      a.category?.name || "",
-      a.category?.nameAr || "",
-      ...(a.tags?.map((t) => t.name) || []),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(lower);
-  })
-    .map(({ body: _b, sourceReferences: _s, ...summary }) => summary)
-    .slice(0, limit);
+  const pattern = `*${cleaned}*`;
+  const results = await runSanityQuery<ArticleSummary[]>(
+    SEARCH_ARTICLES_QUERY,
+    { term: pattern, limit },
+    { revalidate: 30, tags: ["article"] },
+  );
+  return results ?? [];
 }
 
 export async function getAllArticlesPaginated(options: {
@@ -385,91 +282,54 @@ export async function getAllArticlesPaginated(options: {
   const query = options.query?.trim() || "";
   const featuredOnly = Boolean(options.featuredOnly);
 
-  if (isSanityConfigured()) {
-    const filters = [PUBLIC_ARTICLE_FILTER];
-    const params: Record<string, unknown> = {};
-
-    if (category) {
-      filters.push(`category->slug.current == $category`);
-      params.category = category;
-    }
-    if (featuredOnly) {
-      filters.push(`featured == true`);
-    }
-    if (query) {
-      filters.push(
-        `(title match $q || subtitle match $q || excerpt match $q || pt::text(body) match $q || category->name match $q || count((tags[]->name)[@ match $q]) > 0)`,
-      );
-      params.q = `*${query}*`;
-    }
-
-    const filterClause = filters.join(" && ");
-    const start = (page - 1) * pageSize;
-    const end = start + pageSize;
-
-    const groqQuery = `{
-      "articles": *[${filterClause}] | order(publishedAt ${sortDir})[${start}...${end}] {
-        ${ARTICLE_CARD_FIELDS}
-      },
-      "total": count(*[${filterClause}])
-    }`;
-
-    const data = await runSanityQuery<{ articles: ArticleSummary[]; total: number }>(
-      groqQuery,
-      params,
-      { revalidate: 60, tags: ["article", "category"] },
-    );
-
-    if (data) {
-      return {
-        articles: data.articles,
-        total: data.total,
-        page,
-        pageSize,
-        totalPages: Math.max(1, Math.ceil(data.total / pageSize)),
-      };
-    }
+  if (!isSanityConfigured()) {
+    return { articles: [], total: 0, page, pageSize, totalPages: 1 };
   }
 
-  let items = getDemoArticleSummaries();
+  const filters = [PUBLIC_ARTICLE_FILTER];
+  const params: Record<string, unknown> = {};
+
   if (category) {
-    items = items.filter((a) => a.category?.slug === category);
+    filters.push(`category->slug.current == $category`);
+    params.category = category;
   }
   if (featuredOnly) {
-    items = items.filter((a) => a.featured);
+    filters.push(`featured == true`);
   }
   if (query) {
-    const qLower = query.toLowerCase();
-    items = items.filter((a) =>
-      [
-        a.title,
-        a.subtitle || "",
-        a.excerpt,
-        a.category?.name || "",
-        a.category?.nameAr || "",
-        ...(a.tags?.map((t) => t.name) || []),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(qLower),
+    filters.push(
+      `(title match $q || subtitle match $q || excerpt match $q || pt::text(body) match $q || category->name match $q || count((tags[]->name)[@ match $q]) > 0)`,
     );
+    params.q = `*${query}*`;
   }
 
-  items.sort((a, b) => {
-    const diff = new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime();
-    return sortDir === "asc" ? diff : -diff;
-  });
-
-  const total = items.length;
+  const filterClause = filters.join(" && ");
   const start = (page - 1) * pageSize;
-  const paged = items.slice(start, start + pageSize);
+  const end = start + pageSize;
+
+  const groqQuery = `{
+    "articles": *[${filterClause}] | order(publishedAt ${sortDir})[${start}...${end}] {
+      ${ARTICLE_CARD_FIELDS}
+    },
+    "total": count(*[${filterClause}])
+  }`;
+
+  const data = await runSanityQuery<{ articles: ArticleSummary[]; total: number }>(
+    groqQuery,
+    params,
+    { revalidate: 60, tags: ["article", "category"] },
+  );
+
+  if (!data) {
+    return { articles: [], total: 0, page, pageSize, totalPages: 1 };
+  }
 
   return {
-    articles: paged,
-    total,
+    articles: data.articles,
+    total: data.total,
     page,
     pageSize,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    totalPages: Math.max(1, Math.ceil(data.total / pageSize)),
   };
 }
 
@@ -478,22 +338,87 @@ export async function getSitemapData(): Promise<{
   categories: Array<{ slug: string }>;
   authors: Array<{ slug: string }>;
 }> {
-  if (isSanityConfigured()) {
-    const data = await runSanityQuery<{
-      articles: Array<{ slug: string; publishedAt: string; updatedAt?: string }>;
-      categories: Array<{ slug: string }>;
-      authors: Array<{ slug: string }>;
-    }>(SITEMAP_DATA_QUERY, {}, { revalidate: 300, tags: ["article", "category", "author"] });
-    if (data) return data;
-  }
+  const data = await runSanityQuery<{
+    articles: Array<{ slug: string; publishedAt: string; updatedAt?: string }>;
+    categories: Array<{ slug: string }>;
+    authors: Array<{ slug: string }>;
+  }>(SITEMAP_DATA_QUERY, {}, { revalidate: 300, tags: ["article", "category", "author"] });
 
-  return {
-    articles: DEMO_ARTICLES.map((a) => ({
-      slug: a.slug,
-      publishedAt: a.publishedAt,
-      updatedAt: a.updatedAt,
-    })),
-    categories: DEMO_CATEGORIES.map((c) => ({ slug: c.slug })),
-    authors: DEMO_AUTHORS.map((a) => ({ slug: a.slug })),
-  };
+  return data ?? { articles: [], categories: [], authors: [] };
+}
+
+export async function getLatestCarouselPosts(limit = 12): Promise<import("./types").CarouselPost[]> {
+  if (!isSanityConfigured()) return [];
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").CarouselPost[]>(
+      CAROUSEL_POSTS_QUERY,
+      { limit },
+    );
+    return res || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getCarouselPostBySlug(slug: string): Promise<import("./types").CarouselPost | null> {
+  if (!isSanityConfigured()) return null;
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").CarouselPost | null>(
+      CAROUSEL_POST_BY_SLUG_QUERY,
+      { slug },
+    );
+    return res || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getAcademyCategories(): Promise<import("./types").CourseCategory[]> {
+  if (!isSanityConfigured()) return [];
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").CourseCategory[]>(
+      ACADEMY_CATEGORIES_QUERY,
+    );
+    return res || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getAcademyCourses(): Promise<import("./types").CourseSummary[]> {
+  if (!isSanityConfigured()) return [];
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").CourseSummary[]>(
+      ACADEMY_COURSES_QUERY,
+    );
+    return res || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getAcademyCourseBySlug(slug: string): Promise<import("./types").CourseDetail | null> {
+  if (!isSanityConfigured()) return null;
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").CourseDetail | null>(
+      ACADEMY_COURSE_BY_SLUG_QUERY,
+      { slug },
+    );
+    return res || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getAcademyLessonBySlug(slug: string): Promise<import("./types").LessonDetail | null> {
+  if (!isSanityConfigured()) return null;
+  try {
+    const res = await getSanityClient()?.fetch<import("./types").LessonDetail | null>(
+      ACADEMY_LESSON_BY_SLUG_QUERY,
+      { slug },
+    );
+    return res || null;
+  } catch {
+    return null;
+  }
 }

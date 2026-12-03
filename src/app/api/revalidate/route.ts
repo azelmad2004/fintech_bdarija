@@ -66,6 +66,25 @@ export async function POST(request: Request) {
     }
     revalidatePath("/authors");
     revalidatePath("/sitemap.xml");
+  } else if (docType === "carouselPost") {
+    if (slugValue) {
+      revalidateTag(`carouselPost:${slugValue}`, "max");
+      revalidatePath(`/posts/${slugValue}`);
+    }
+    revalidatePath("/");
+    revalidatePath("/posts");
+    revalidatePath("/sitemap.xml");
+  } else if (
+    docType === "course" ||
+    docType === "courseModule" ||
+    docType === "lesson" ||
+    docType === "courseCategory"
+  ) {
+    if (docType === "course" && slugValue) {
+      revalidatePath(`/learn/${slugValue}`);
+    }
+    revalidatePath("/learn");
+    revalidatePath("/sitemap.xml");
   } else if (docType === "siteSettings") {
     revalidatePath("/", "layout");
   }

@@ -17,6 +17,34 @@ export const structure: StructureResolver = (S) =>
         ),
       S.divider(),
       S.listItem()
+        .title("Social Media Posts")
+        .schemaType("carouselPost")
+        .child(S.documentTypeList("carouselPost").title("Carousel Posts | منشور متعدد الصور")),
+      S.listItem()
+        .title("FINTECH ACADEMY")
+        .child(
+          S.list()
+            .title("Fintech Academy")
+            .items([
+              S.listItem()
+                .title("Courses / الدورات")
+                .schemaType("course")
+                .child(S.documentTypeList("course").title("Courses")),
+              S.listItem()
+                .title("Modules / الوحدات")
+                .schemaType("courseModule")
+                .child(S.documentTypeList("courseModule").title("Modules")),
+              S.listItem()
+                .title("Lessons / الدروس")
+                .schemaType("lesson")
+                .child(S.documentTypeList("lesson").title("Lessons")),
+              S.listItem()
+                .title("Course Categories / التصنيفات")
+                .schemaType("courseCategory")
+                .child(S.documentTypeList("courseCategory").title("Course Categories")),
+            ]),
+        ),
+      S.listItem()
         .title("Articles / المقالات")
         .child(
           S.list()
@@ -92,6 +120,11 @@ export const structure: StructureResolver = (S) =>
         (item) =>
           ![
             "article",
+            "carouselPost",
+            "course",
+            "courseModule",
+            "lesson",
+            "courseCategory",
             "category",
             "author",
             "tag",

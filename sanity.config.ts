@@ -27,16 +27,20 @@ export default defineConfig({
   document: {
     productionUrl: async (prev, context) => {
       const { document } = context;
-      if (document._type === "article") {
-        const slug = (document.slug as { current?: string } | undefined)?.current;
-        if (slug) {
-          const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-          const previewSecret = process.env.SANITY_PREVIEW_SECRET || "";
-          if (document.status !== "published" && previewSecret) {
-            return `${siteUrl}/api/draft?secret=${encodeURIComponent(previewSecret)}&slug=${encodeURIComponent(slug)}`;
-          }
-          return `${siteUrl}/articles/${slug}`;
+      const slug = (document.slug as { current?: string } | undefined)?.current;
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+      if (document._type === "article" && slug) {
+        const previewSecret = process.env.SANITY_PREVIEW_SECRET || "";
+        if (document.status !== "published" && previewSecret) {
+          return `${siteUrl}/api/draft?secret=${encodeURIComponent(previewSecret)}&slug=${encodeURIComponent(slug)}`;
         }
+        return `${siteUrl}/articles/${slug}`;
+      }
+      if (document._type === "carouselPost" && slug) {
+        return `${siteUrl}/posts/${slug}`;
+      }
+      if (document._type === "course" && slug) {
+        return `${siteUrl}/learn/${slug}`;
       }
       return prev;
     },

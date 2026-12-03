@@ -94,20 +94,20 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
             مازال ما تنشر حتى مقال فهاد القسم
           </h2>
           <p className="text-sm text-[var(--text-secondary)]">
-            تقدر تضيف أول مقال فهاد التصنيف مباشرة من Sanity Studio أو تصفح باقي الأقسام.
+            قريباً: مقالات جديدة في هذا القسم. يمكنك العودة إلى الرئيسية أو تصفح باقي الأقسام.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
-              href="/articles"
-              className="rounded-sm bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-bold text-white"
+              href="/"
+              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-bold text-white"
             >
-              جميع المقالات
+              العودة إلى الرئيسية
             </Link>
             <Link
-              href="/categories"
-              className="rounded-sm border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold"
+              href="/articles"
+              className="rounded-xl border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold"
             >
-              دليل التصنيفات
+              جميع المقالات
             </Link>
           </div>
         </div>

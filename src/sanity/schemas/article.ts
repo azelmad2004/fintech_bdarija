@@ -111,6 +111,13 @@ export const articleType = defineType({
       of: [{ type: "reference", to: [{ type: "tag" }] }],
     }),
     defineField({
+      name: "relatedCompanies",
+      title: "Related Companies / المؤسسات المعنية",
+      type: "array",
+      group: "taxonomy",
+      of: [{ type: "reference", to: [{ type: "company" }] }],
+    }),
+    defineField({
       name: "language",
       title: "Primary Language",
       type: "string",

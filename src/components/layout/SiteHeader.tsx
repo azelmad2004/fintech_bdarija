@@ -4,29 +4,29 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
-import { useTheme } from "@/components/theme/ThemeProvider";
-import type { Category, SiteSettings } from "@/sanity/types";
+import { Menu, Search, X } from "lucide-react";
+import type { SiteSettings } from "@/sanity/types";
+import { useLanguage, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
   settings: SiteSettings;
-  categories: Category[];
 }
 
 const PRIMARY_NAV = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/articles", label: "المقالات" },
-  { href: "/categories", label: "التصنيفات" },
-  { href: "/authors", label: "الكتّاب" },
-  { href: "/about", label: "من نحن" },
-  { href: "/contact", label: "تواصل معنا" },
+  { href: "/articles", key: "navNews" as const },
+  { href: "/category/fintech", key: "navFintech" as const },
+  { href: "/category/banking-payments", key: "navBanking" as const },
+  { href: "/category/startups", key: "navStartups" as const },
+  { href: "/markets", key: "navMarkets" as const },
+  { href: "/category/opinion-analysis", key: "navAnalysis" as const },
+  { href: "/learn", key: "navLearn" as const },
 ];
 
-export function SiteHeader({ settings, categories }: SiteHeaderProps) {
+export function SiteHeader({ settings }: SiteHeaderProps) {
+  const { lang, setLang, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme, mounted } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,123 +34,117 @@ export function SiteHeader({ settings, categories }: SiteHeaderProps) {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
-    if (!trimmed) {
-      router.push("/search");
-    } else {
-      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    }
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
     setSearchOpen(false);
     setMobileOpen(false);
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur-sm">
-      {/* Main Masthead */}
+    <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Brand Identity (Right side in RTL) */}
+        {/* Brand Logo */}
         <Link
           href="/"
-          className="group flex items-center gap-3 shrink-0"
+          className="flex items-center gap-3 shrink-0"
           aria-label={`${settings.websiteName} — الصفحة الرئيسية`}
         >
-          <div className="relative h-11 w-11 overflow-hidden rounded-sm border border-[var(--accent-deep)]/20 bg-[#8F010F] shadow-xs">
+          <div className="relative h-9 w-9 overflow-hidden rounded-lg border border-[#E5E5E5] bg-[#A80F17]">
             <Image
               src="/brand/logo-clean.png"
               alt={settings.websiteName}
               fill
-              sizes="44px"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              sizes="36px"
+              className="object-cover"
               priority
             />
           </div>
           <div className="flex flex-col">
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-              {settings.websiteNameAr || "فينتك بالدارجة"}
-            </span>
             <span
               dir="ltr"
-              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-primary)]"
+              className="text-base sm:text-lg font-bold tracking-tight text-[#111111] leading-none"
             >
-              {settings.websiteName} · {settings.tagline}
+              Fintech <span className="text-[#D71920]">bDarija</span>
+            </span>
+            <span className="mt-1 text-[11px] font-medium text-[#666666] leading-none">
+              {settings.websiteNameAr || "فينتك بالدارجة"}
             </span>
           </div>
         </Link>
 
-        {/* Desktop Primary Navigation */}
+        {/* Navigation */}
         <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-6">
           {PRIMARY_NAV.map((item) => {
             const active =
-              item.href === "/"
-                ? pathname === "/"
+              item.href === "/articles"
+                ? pathname === "/articles"
                 : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-sm font-semibold transition-colors py-1 border-b-2",
+                  "py-1.5 text-sm font-semibold border-b-2 transition-colors",
                   active
-                    ? "border-[var(--accent-primary)] text-[var(--accent-primary)]"
-                    : "border-transparent text-[var(--text-primary)] hover:text-[var(--accent-primary)]",
+                    ? "border-[#D71920] text-[#111111]"
+                    : "border-transparent text-[#555555] hover:text-[#111111]",
                 )}
               >
-                {item.label}
+                <span>{t(item.key)}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Actions: Search, Theme Toggle, Newsletter / Mobile Menu */}
+        {/* Language Switcher, Search & Mobile Menu */}
         <div className="flex items-center gap-2">
+          <div
+            dir="ltr"
+            className="inline-flex items-center rounded-xl border border-[#E5E5E5] bg-[#F6F6F7] p-0.5 text-[11px] font-bold"
+            role="group"
+            aria-label="Language"
+          >
+            {(["ar", "fr", "en"] as Language[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={cn(
+                  "px-2 py-1 rounded-lg uppercase transition-colors cursor-pointer",
+                  lang === code
+                    ? "bg-[#D71920] text-white"
+                    : "text-[#555555] hover:text-[#111111]",
+                )}
+              >
+                {code === "ar" ? "دارجة" : code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
-            aria-label="بحث في المقالات"
+            aria-label="بحث"
             aria-expanded={searchOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E5E5] bg-[#F6F6F7] text-[#111111] hover:border-[#D71920] hover:text-[#D71920] transition-colors cursor-pointer"
           >
             {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
           </button>
 
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label={
-              mounted && theme === "dark"
-                ? "تفعيل الوضع النهاري"
-                : "تفعيل الوضع الليلي"
-            }
-            className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
-          >
-            {mounted && theme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
-
-          <Link
-            href="/#newsletter"
-            className="hidden sm:inline-flex items-center rounded-sm bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white hover:bg-[var(--accent-deep)] transition-colors"
-          >
-            اشترك فالنشرة
-          </Link>
-
-          <button
-            type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+            className="inline-flex lg:hidden h-9 w-9 items-center justify-center border border-[#303030] bg-[#151515] text-white cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Expandable Inline Search Bar */}
+      {/* Inline Search Bar */}
       {searchOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-3 sm:px-6 lg:px-8">
+        <div className="border-t border-[#303030] bg-[#151515] px-4 py-3 sm:px-6 lg:px-8">
           <form
             onSubmit={handleSearchSubmit}
             className="mx-auto flex max-w-3xl items-center gap-2"
@@ -159,13 +153,13 @@ export function SiteHeader({ settings, categories }: SiteHeaderProps) {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن مقال، موضوع، تقنية، أو وسم (مثال: Open Banking، تمويل، دارجة)..."
+              placeholder="ابحث عن خبر، تحليل، بنك، أو شركة ناشئة..."
               autoFocus
-              className="flex-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              className="flex-1 border border-[#303030] bg-[#0B0B0B] px-3.5 py-2 text-sm text-white placeholder:text-[#A3A3A3] focus:border-[#D71920] focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-sm bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-deep)] transition-colors"
+              className="bg-[#D71920] px-5 py-2 text-sm font-bold text-white hover:bg-[#A80F17] transition-colors cursor-pointer"
             >
               بحث
             </button>
@@ -173,81 +167,28 @@ export function SiteHeader({ settings, categories }: SiteHeaderProps) {
         </div>
       )}
 
-      {/* Dynamic Category Strip (Driven by Sanity Categories) */}
-      {categories.length > 0 && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60">
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8 no-scrollbar">
-            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)] pe-2">
-              الأقسام:
-            </span>
-            {categories.slice(0, 12).map((cat) => {
-              const catHref = `/category/${cat.slug}`;
-              const isActive = pathname === catHref;
-              return (
-                <Link
-                  key={cat._id}
-                  href={catHref}
-                  className={cn(
-                    "shrink-0 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
-                    isActive
-                      ? "bg-[var(--accent-primary)] text-white font-semibold"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]",
-                  )}
-                >
-                  {cat.nameAr || cat.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <nav
-          aria-label="قائمة الهاتف"
-          className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-4 shadow-lg"
-        >
-          <div className="flex flex-col gap-2">
-            {PRIMARY_NAV.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "rounded-sm px-3 py-2.5 text-sm font-semibold transition-colors",
-                    active
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                      : "text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <div className="mt-2 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+        <div className="lg:hidden border-t border-[#303030] bg-[#0B0B0B] px-4 py-4 space-y-1">
+          {PRIMARY_NAV.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
               <Link
-                href="/search"
+                key={item.href}
+                href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center rounded-sm border border-[var(--border-subtle)] py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className={cn(
+                  "flex items-center justify-between border-s-2 px-3 py-2.5 text-sm font-semibold",
+                  active
+                    ? "border-[#D71920] bg-[#151515] text-white"
+                    : "border-transparent text-[#A3A3A3] hover:text-white",
+                )}
               >
-                البحث المتقدم
+                <span>{t(item.key)}</span>
               </Link>
-              <Link
-                href="/#newsletter"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center rounded-sm bg-[var(--accent-primary)] py-2 text-xs font-bold text-white"
-              >
-                اشترك فالنشرة
-              </Link>
-            </div>
-          </div>
-        </nav>
+            );
+          })}
+        </div>
       )}
     </header>
   );

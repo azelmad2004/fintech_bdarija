@@ -159,6 +159,7 @@ export interface SiteSettings {
     twitter?: string;
     linkedin?: string;
     instagram?: string;
+    facebook?: string;
     youtube?: string;
     github?: string;
   };
@@ -182,10 +183,92 @@ export interface SiteSettings {
   };
 }
 
+export interface CarouselSlide {
+  _key?: string;
+  image: SanityImageAsset;
+  title?: string;
+  description?: string;
+}
+
+export interface CarouselPost {
+  _id: string;
+  title: string;
+  slug: string;
+  shortDescription?: string;
+  caption?: string;
+  category: string;
+  coverImage: SanityImageAsset;
+  slides: CarouselSlide[];
+  slideCount?: number;
+  author?: {
+    name: string;
+    slug: string;
+  };
+  tags?: string[];
+  publishedAt?: string;
+  status?: "published" | "draft";
+  featured?: boolean;
+}
+
 export interface PaginatedArticlesResult {
   articles: ArticleSummary[];
   total: number;
   page: number;
   pageSize: number;
   totalPages: number;
+}
+
+export interface CourseCategory {
+  _id: string;
+  title: string;
+  titleAr?: string;
+  slug: string;
+  description?: string;
+}
+
+export interface LessonSummary {
+  _id: string;
+  title: string;
+  slug: string;
+  description?: string;
+  durationMinutes?: number;
+  order?: number;
+  status?: "published" | "draft";
+}
+
+export interface LessonDetail extends LessonSummary {
+  contentBlocks?: unknown[];
+}
+
+export interface CourseModule {
+  _id: string;
+  title: string;
+  description?: string;
+  order?: number;
+  lessons: LessonSummary[];
+}
+
+export interface CourseSummary {
+  _id: string;
+  title: string;
+  slug: string;
+  shortDescription?: string;
+  coverImage?: SanityImageAsset;
+  category?: CourseCategory;
+  difficulty?: "Beginner" | "Intermediate" | "Advanced";
+  estimatedDuration?: string;
+  featured?: boolean;
+  moduleCount?: number;
+  lessonCount?: number;
+}
+
+export interface CourseDetail extends CourseSummary {
+  detailedDescription?: string;
+  learningObjectives?: string[];
+  prerequisites?: string[];
+  instructor?: {
+    name: string;
+    slug: string;
+  };
+  modules: CourseModule[];
 }

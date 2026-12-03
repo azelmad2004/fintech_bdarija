@@ -186,9 +186,8 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               </Badge>
             </Link>
           )}
-          {article.breakingNews && <Badge variant="dark">عاجل</Badge>}
-          {article.isExplainer && <Badge variant="cream">شرح بالدارجة</Badge>}
-          {article.isDemo && <Badge variant="demo">محتوى تجريبي · Demo</Badge>}
+          {article.breakingNews && <Badge variant="dark">BREAKING</Badge>}
+          {article.isExplainer && <Badge variant="outline">شرح بالدارجة</Badge>}
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.28] tracking-tight text-[var(--text-primary)] bidi-auto">

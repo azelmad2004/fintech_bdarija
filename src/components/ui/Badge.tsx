@@ -1,32 +1,27 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
+type BadgeVariant = "burgundy" | "dark" | "outline" | "soft";
+
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: "burgundy" | "outline" | "cream" | "dark" | "demo";
+  variant?: BadgeVariant;
   className?: string;
 }
 
-export function Badge({
-  children,
-  variant = "burgundy",
-  className,
-}: BadgeProps) {
-  const variants: Record<NonNullable<BadgeProps["variant"]>, string> = {
-    burgundy: "bg-[var(--accent-primary)] text-[var(--on-accent)]",
-    outline:
-      "border border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)]",
-    cream:
-      "bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-subtle)]",
-    dark: "bg-[var(--text-primary)] text-[var(--bg-primary)]",
-    demo: "bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/25",
-  };
+const variantClasses: Record<BadgeVariant, string> = {
+  burgundy: "bg-[#D71920] text-white border-[#D71920]",
+  dark: "bg-[#151515] text-white border-[#303030]",
+  outline: "bg-transparent text-[#D71920] border-[#D71920]/60",
+  soft: "bg-[#151515] text-[#A3A3A3] border-[#303030]",
+};
 
+export function Badge({ children, variant = "soft", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold tracking-wide rounded-sm",
-        variants[variant],
+        "inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider leading-tight",
+        variantClasses[variant],
         className,
       )}
     >

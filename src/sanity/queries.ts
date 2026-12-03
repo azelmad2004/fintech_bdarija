@@ -285,3 +285,117 @@ export const SITEMAP_DATA_QUERY = groq`{
     "slug": slug.current
   }
 }`;
+
+export const CAROUSEL_POSTS_QUERY = `
+  *[_type == "carouselPost" && status == "published"] | order(publishedAt desc) [0...$limit] {
+    _id,
+    title,
+    "slug": slug.current,
+    shortDescription,
+    caption,
+    category,
+    coverImage,
+    "slideCount": count(slides),
+    author->{name, "slug": slug.current},
+    tags,
+    publishedAt,
+    status,
+    featured
+  }
+`;
+
+export const CAROUSEL_POST_BY_SLUG_QUERY = `
+  *[_type == "carouselPost" && slug.current == $slug && status == "published"][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    shortDescription,
+    caption,
+    category,
+    coverImage,
+    slides[]{
+      _key,
+      image,
+      title,
+      description
+    },
+    "slideCount": count(slides),
+    author->{name, "slug": slug.current},
+    tags,
+    publishedAt,
+    status,
+    featured
+  }
+`;
+
+export const ACADEMY_CATEGORIES_QUERY = `
+  *[_type == "courseCategory"] | order(order asc, title asc) {
+    _id,
+    title,
+    titleAr,
+    "slug": slug.current,
+    description
+  }
+`;
+
+export const ACADEMY_COURSES_QUERY = `
+  *[_type == "course" && status == "published"] | order(_createdAt desc) {
+    _id,
+    title,
+    "slug": slug.current,
+    shortDescription,
+    coverImage,
+    category->{_id, title, titleAr, "slug": slug.current},
+    difficulty,
+    estimatedDuration,
+    featured,
+    "moduleCount": count(modules),
+    "lessonCount": count(modules[]->lessons[])
+  }
+`;
+
+export const ACADEMY_COURSE_BY_SLUG_QUERY = `
+  *[_type == "course" && slug.current == $slug && status == "published"][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    shortDescription,
+    detailedDescription,
+    coverImage,
+    category->{_id, title, titleAr, "slug": slug.current},
+    difficulty,
+    estimatedDuration,
+    learningObjectives,
+    prerequisites,
+    instructor->{name, "slug": slug.current},
+    featured,
+    modules[]->{
+      _id,
+      title,
+      description,
+      order,
+      lessons[]->{
+        _id,
+        title,
+        "slug": slug.current,
+        description,
+        durationMinutes,
+        order,
+        status
+      }
+    }
+  }
+`;
+
+export const ACADEMY_LESSON_BY_SLUG_QUERY = `
+  *[_type == "lesson" && slug.current == $slug && status == "published"][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    description,
+    durationMinutes,
+    order,
+    status,
+    contentBlocks
+  }
+`;
